@@ -1028,6 +1028,13 @@
             background: var(--accent-flash);
         }
 
+        .siem-type-pill.siem-pill-cooling,
+        .siem-type-pill.siem-pill-cooling:hover {
+            border-color: var(--border) !important;
+            color: var(--text-secondary) !important;
+            background: none !important;
+        }
+
         .siem-pill-count {
             font-size: 10px;
             opacity: 0.7;
@@ -3178,18 +3185,28 @@
             if (_siemTypeDefs.length === 0) { bar.innerHTML = ''; return; }
             bar.innerHTML = '<span class="siem-filter-label">Show</span>' +
                 _siemTypeDefs.map(t =>
-                    `<button class="siem-type-pill${_siemActive.has(t.key) ? ' active' : ''}" onclick="toggleSiemType('${t.key}')">${escapeHtml(t.label)}<span class="siem-pill-count">${t.count}</span></button>`
+                    `<button class="siem-type-pill${_siemActive.has(t.key) ? ' active' : ''}" data-key="${t.key}" onclick="toggleSiemType('${t.key}')">${escapeHtml(t.label)}<span class="siem-pill-count">${t.count}</span></button>`
                 ).join('');
         }
 
         function toggleSiemType(key) {
-            if (_siemActive.has(key)) {
+            const wasActive = _siemActive.has(key);
+            if (wasActive) {
                 if (_siemActive.size > 1) _siemActive.delete(key);
+                else return;
             } else {
                 _siemActive.add(key);
             }
             renderSiemFilter();
             renderSiemQueries();
+            if (wasActive && !_siemActive.has(key)) {
+                const bar = document.getElementById('siemFilterBar');
+                const pill = bar && bar.querySelector(`[data-key="${key}"]`);
+                if (pill) {
+                    pill.classList.add('siem-pill-cooling');
+                    pill.addEventListener('mouseleave', () => pill.classList.remove('siem-pill-cooling'), { once: true });
+                }
+            }
         }
 
         function getSiemVals(key) {
