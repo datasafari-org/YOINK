@@ -3147,6 +3147,8 @@
             { key: 'ips',              label: 'IP',           defaultOn: true  },
             { key: 'urls',             label: 'URL',          defaultOn: true  },
             { key: 'domains',          label: 'Domain',       defaultOn: true  },
+            { key: 'emails',           label: 'Email',        defaultOn: false },
+            { key: 'files',            label: 'File',         defaultOn: false },
             { key: 'ipv6',             label: 'IPv6',         defaultOn: false },
             { key: 'hashes',           label: 'Hash (exact)', defaultOn: false },
             { key: 'cves',             label: 'CVE',          defaultOn: false },
@@ -3163,6 +3165,7 @@
             const allHashesAll = [...(data.md5||[]), ...(data.sha1||[]), ...(data.sha256||[]), ...(data.sha512||[])];
             const dataByKey = {
                 ips: data.ips || [], urls: data.urls || [], domains: data.domains || [],
+                emails: data.emails || [], files: data.files || [],
                 ipv6: data.ipv6 || [], hashes: allHashesAll,
                 cves: data.cves || [], attackTechniques: data.attackTechniques || [],
             };
@@ -3225,11 +3228,14 @@
             const allIPv6    = getSiemVals('ipv6');
             const allDomains = getSiemVals('domains');
             const allURLs    = getSiemVals('urls');
+            const allEmails  = getSiemVals('emails');
+            const allFiles   = getSiemVals('files');
             const allHashes  = getSiemVals('hashes');
             const allCVEs    = getSiemVals('cves');
             const allAttack  = getSiemVals('attackTechniques');
 
             if (!allIPs.length && !allIPv6.length && !allDomains.length && !allURLs.length &&
+                !allEmails.length && !allFiles.length &&
                 !allHashes.length && !allCVEs.length && !allAttack.length) {
                 content.innerHTML = `<p style="color:var(--text-secondary);padding:1rem 0"><em>${escapeHtml(t('siemNoIOCs'))}</em></p>`;
                 return;
@@ -3250,6 +3256,14 @@
             if (allURLs.length) {
                 const q = allURLs.map(v => `"${v}"`).join(', ');
                 html += siemQBox(`// URLs\nlet MaliciousURLs = dynamic([${q}]);\nDeviceNetworkEvents\n| where RemoteUrl has_any (MaliciousURLs) or InitiatingProcessCommandLine has_any (MaliciousURLs)\n| project TimeGenerated, DeviceName, RemoteUrl, InitiatingProcessCommandLine`);
+            }
+            if (allEmails.length) {
+                const q = allEmails.map(v => `"${v}"`).join(', ');
+                html += siemQBox(`// Email addresses\nlet MaliciousEmails = dynamic([${q}]);\nEmailEvents\n| where SenderFromAddress in~ (MaliciousEmails) or RecipientEmailAddress in~ (MaliciousEmails)\n| project TimeGenerated, SenderFromAddress, RecipientEmailAddress, Subject, NetworkMessageId`);
+            }
+            if (allFiles.length) {
+                const q = allFiles.map(v => `"${v}"`).join(', ');
+                html += siemQBox(`// File names\nlet MaliciousFiles = dynamic([${q}]);\nDeviceFileEvents\n| where FileName has_any (MaliciousFiles) or InitiatingProcessFileName has_any (MaliciousFiles)\n| project TimeGenerated, DeviceName, FileName, FolderPath, InitiatingProcessFileName`);
             }
             if (allHashes.length) {
                 const q = allHashes.map(v => `"${v.toLowerCase()}"`).join(', ');
@@ -3283,6 +3297,14 @@
                 const parts = allURLs.map(v => `url="${v}"`).join(' OR ');
                 html += siemQBox(`index=* (${parts})\n| stats count by _time, url, host, http_method\n| sort -_time`);
             }
+            if (allEmails.length) {
+                const parts = allEmails.map(v => `src_user="${v}" OR recipient="${v}"`).join(' OR ');
+                html += siemQBox(`index=* (${parts})\n| stats count by _time, src_user, recipient, subject\n| sort -_time`);
+            }
+            if (allFiles.length) {
+                const parts = allFiles.map(v => `file_name="${v}"`).join(' OR ');
+                html += siemQBox(`index=* (${parts})\n| stats count by _time, file_name, file_path, host\n| sort -_time`);
+            }
             if (allHashes.length) {
                 const parts = allHashes.map(v => `hash="${v.toLowerCase()}"`).join(' OR ');
                 html += siemQBox(`index=* (${parts})\n| stats count by _time, file_name, file_path, hash, host\n| sort -_time`);
@@ -3315,6 +3337,14 @@
                 const q = allURLs.map(v => `"${v}"`).join(' OR ');
                 html += siemQBox(`url.full:(${q})`);
             }
+            if (allEmails.length) {
+                const q = allEmails.map(v => `"${v}"`).join(' OR ');
+                html += siemQBox(`source.user.email:(${q}) OR destination.user.email:(${q})`);
+            }
+            if (allFiles.length) {
+                const q = allFiles.map(v => `"${v}"`).join(' OR ');
+                html += siemQBox(`file.name:(${q})`);
+            }
             if (allHashes.length) {
                 const q = allHashes.map(v => `"${v.toLowerCase()}"`).join(' OR ');
                 html += siemQBox(`file.hash.md5:(${q}) OR file.hash.sha1:(${q}) OR file.hash.sha256:(${q})`);
@@ -3346,6 +3376,14 @@
             if (allURLs.length) {
                 const q = allURLs.map(v => `"${v}"`).join(' OR ');
                 html += siemQBox(`data.url.full:(${q}) OR data.http.request.url:(${q})`);
+            }
+            if (allEmails.length) {
+                const q = allEmails.map(v => `"${v}"`).join(' OR ');
+                html += siemQBox(`data.srcuser:(${q}) OR data.email.from:(${q})`);
+            }
+            if (allFiles.length) {
+                const wq = allFiles.map(v => `*${v}*`).join(' OR ');
+                html += siemQBox(`syscheck.path:(${wq}) OR data.win.eventdata.targetFilename:(${wq})`);
             }
             if (allHashes.length) {
                 const q = allHashes.map(v => `"${v.toLowerCase()}"`).join(' OR ');
