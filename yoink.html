@@ -1911,7 +1911,7 @@
 
             const ipRegex = /(?<![0-9a-zA-Z])(?:(?:25[0-5]|(?:2[0-4]|1?[0-9])?[0-9])\.){3}(?:25[0-5]|(?:2[0-4]|1?[0-9])?[0-9])\b/g;
             const urlRegex = /https?:\/\/[^\s<>"']+|ftps?:\/\/[^\s<>"']+/gi;
-            const domainRegex = /\b(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}\b/g;
+            const domainRegex = /\b(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}\b/g;
             const emailRegex = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g;
             const md5Regex = /\b[a-fA-F0-9]{32}\b/g;
             const sha1Regex = /\b[a-fA-F0-9]{40}\b/g;
@@ -2120,13 +2120,24 @@
                 // else: not a valid TLD and not a known file extension — discard (false positive)
             });
             // Second pass: catch filenames with underscores (e.g. DocuSign_Invoice_2026-11-04.pdf)
-            // The domain regex char class [a-zA-Z0-9-] excludes underscores, so these are missed
+            // The domain regex char class [a-zA-Z0-9-] excludes underscores, so these are missed.
+            // Underscores are FORBIDDEN in hostnames (RFC 952/1123), so underscore patterns are always files.
             const underscoreFileRegex = /\b[a-zA-Z0-9][a-zA-Z0-9_-]*_[a-zA-Z0-9_-]*\.[a-zA-Z0-9]{2,6}\b/g;
             let ufm;
             while ((ufm = underscoreFileRegex.exec(text)) !== null) {
                 const ext = ufm[0].split('.').pop().toLowerCase();
-                if (fileExtensions.has(ext) && !validTLDs.has(ext)) {
+                if (fileExtensions.has(ext)) {
                     fileMatches.push(ufm[0]);
+                }
+            }
+            // Third pass: catch files with digit-containing extensions (e.g. stager.ps1) missed
+            // by the domain regex which requires [a-zA-Z]{2,} for the TLD part.
+            const numExtFileRegex = /\b[a-zA-Z0-9][a-zA-Z0-9_-]*\.([a-zA-Z][a-zA-Z0-9]{1,5})\b/g;
+            let nfm;
+            while ((nfm = numExtFileRegex.exec(text)) !== null) {
+                const ext = nfm[1].toLowerCase();
+                if (/[0-9]/.test(ext) && fileExtensions.has(ext)) {
+                    fileMatches.push(nfm[0]);
                 }
             }
             const domainCounts = countOccurrences(domainMatches);
@@ -2223,7 +2234,7 @@
             // We stored cleanedText which is the refanged text used for matching
             const ipRegex = /(?<![0-9a-zA-Z])(?:(?:25[0-5]|(?:2[0-4]|1?[0-9])?[0-9])\.){3}(?:25[0-5]|(?:2[0-4]|1?[0-9])?[0-9])\b/g;
             const urlRegex = /https?:\/\/[^\s<>"']+|ftps?:\/\/[^\s<>"']+/gi;
-            const domainRegex = /\b(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}\b/g;
+            const domainRegex = /\b(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}\b/g;
             const emailRegex = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g;
             const md5Regex = /\b[a-fA-F0-9]{32}\b/g;
             const sha1Regex = /\b[a-fA-F0-9]{40}\b/g;
@@ -2238,9 +2249,14 @@
             const matches = [];
             let m;
 
+            // Catch filenames missed by domainRegex: underscore names and digit-extension files (e.g. stager.ps1).
+            // The TLD must start with a letter; digits after are allowed. Underscore allowed in name.
+            // This is a superset of domainRegex for files — dedup below keeps longer/earlier matches.
+            const fileSrcRegex = /\b[a-zA-Z0-9][a-zA-Z0-9_-]*\.[a-zA-Z][a-zA-Z0-9]+\b/g;
+
             // Order matters: more specific patterns before general ones to prevent substring stealing
-            // sha512 before sha256, cidr before ipv4, cve before domain
-            for (const regex of [urlRegex, emailRegex, sha512SrcRegex, sha256Regex, sha1Regex, md5Regex, cveSrcRegex, attackSrcRegex, cidrSrcRegex, ipRegex, ipv6SrcRegex, domainRegex]) {
+            // sha512 before sha256, cidr before ipv4, cve before domain, fileSrcRegex last (broadest)
+            for (const regex of [urlRegex, emailRegex, sha512SrcRegex, sha256Regex, sha1Regex, md5Regex, cveSrcRegex, attackSrcRegex, cidrSrcRegex, ipRegex, ipv6SrcRegex, domainRegex, fileSrcRegex]) {
                 regex.lastIndex = 0;
                 while ((m = regex.exec(text)) !== null) {
                     matches.push({ start: m.index, end: m.index + m[0].length, value: m[0] });
