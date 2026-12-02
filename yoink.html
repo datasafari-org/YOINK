@@ -1909,7 +1909,7 @@
                 logPre.textContent = '';
             }
 
-            const ipRegex = /(?<![0-9])(?:\d{1,3}\.){3}\d{1,3}\b/g;
+            const ipRegex = /(?<![0-9a-zA-Z])(?:(?:25[0-5]|(?:2[0-4]|1?[0-9])?[0-9])\.){3}(?:25[0-5]|(?:2[0-4]|1?[0-9])?[0-9])\b/g;
             const urlRegex = /https?:\/\/[^\s<>"']+|ftps?:\/\/[^\s<>"']+/gi;
             const domainRegex = /\b(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}\b/g;
             const emailRegex = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g;
@@ -1917,14 +1917,14 @@
             const sha1Regex = /\b[a-fA-F0-9]{40}\b/g;
             const sha256Regex = /\b[a-fA-F0-9]{64}\b/g;
             const sha512Regex = /\b[a-fA-F0-9]{128}\b/g;
-            const cveRegex = /CVE-(?:19[0-9]{2}|20[0-2][0-9])-\d{4,}\b/gi;
-            const attackTechRegex = /(?:TA\d{4}|T\d{4}(?:\.\d{3})?)\b/g;
+            const cveRegex = /CVE-(?:19[0-9]{2}|20\d{2})-\d{4,}\b/gi;
+            const attackTechRegex = /\b(?:TA\d{4}|T\d{4}(?:\.\d{3})?)\b/g;
             const cidrIPv4Regex = /(?<![0-9])(?:(?:25[0-5]|(?:2[0-4]|1?[0-9])?[0-9])\.){3}(?:25[0-5]|(?:2[0-4]|1?[0-9])?[0-9])\/(?:3[0-2]|[12]?[0-9])\b/g;
             const ipv6Regex = /(?:(?:[0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}|(?:[0-9a-fA-F]{1,4}:){1,7}:|(?:[0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|(?:[0-9a-fA-F]{1,4}:){1,5}(?::[0-9a-fA-F]{1,4}){1,2}|(?:[0-9a-fA-F]{1,4}:){1,4}(?::[0-9a-fA-F]{1,4}){1,3}|(?:[0-9a-fA-F]{1,4}:){1,3}(?::[0-9a-fA-F]{1,4}){1,4}|(?:[0-9a-fA-F]{1,4}:){1,2}(?::[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:(?::[0-9a-fA-F]{1,4}){1,6}|:(?::[0-9a-fA-F]{1,4}){1,7}|::(?:ffff(?::0{1,4})?:)?(?:25[0-5]|(?:2[0-4]|1?[0-9])?[0-9])(?:\.(?:25[0-5]|(?:2[0-4]|1?[0-9])?[0-9])){3}|(?:[0-9a-fA-F]{1,4}:){1,4}:(?:25[0-5]|(?:2[0-4]|1?[0-9])?[0-9])(?:\.(?:25[0-5]|(?:2[0-4]|1?[0-9])?[0-9])){3})/g;
 
             // Extract with counts
             const rawIPs = text.match(ipRegex) || [];
-            const rawURLs = text.match(urlRegex) || [];
+            const rawURLs = (text.match(urlRegex) || []).map(u => u.replace(/[.,;:!?)\]}>]+$/, ''));
             const rawEmails = text.match(emailRegex) || [];
             const rawSHA512 = text.match(sha512Regex) || [];
             const rawSHA256 = text.match(sha256Regex) || [];
@@ -2221,7 +2221,7 @@
             const allIOCs = [];
             // For each category, we need the raw (pre-defang) values
             // We stored cleanedText which is the refanged text used for matching
-            const ipRegex = /(?<![0-9])(?:\d{1,3}\.){3}\d{1,3}\b/g;
+            const ipRegex = /(?<![0-9a-zA-Z])(?:(?:25[0-5]|(?:2[0-4]|1?[0-9])?[0-9])\.){3}(?:25[0-5]|(?:2[0-4]|1?[0-9])?[0-9])\b/g;
             const urlRegex = /https?:\/\/[^\s<>"']+|ftps?:\/\/[^\s<>"']+/gi;
             const domainRegex = /\b(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}\b/g;
             const emailRegex = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g;
@@ -2229,8 +2229,8 @@
             const sha1Regex = /\b[a-fA-F0-9]{40}\b/g;
             const sha256Regex = /\b[a-fA-F0-9]{64}\b/g;
             const sha512SrcRegex = /\b[a-fA-F0-9]{128}\b/g;
-            const cveSrcRegex = /CVE-(?:19[0-9]{2}|20[0-2][0-9])-\d{4,}\b/gi;
-            const attackSrcRegex = /(?:TA\d{4}|T\d{4}(?:\.\d{3})?)\b/g;
+            const cveSrcRegex = /CVE-(?:19[0-9]{2}|20\d{2})-\d{4,}\b/gi;
+            const attackSrcRegex = /\b(?:TA\d{4}|T\d{4}(?:\.\d{3})?)\b/g;
             const cidrSrcRegex = /(?<![0-9])(?:(?:25[0-5]|(?:2[0-4]|1?[0-9])?[0-9])\.){3}(?:25[0-5]|(?:2[0-4]|1?[0-9])?[0-9])\/(?:3[0-2]|[12]?[0-9])\b/g;
             const ipv6SrcRegex = /(?:(?:[0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}|(?:[0-9a-fA-F]{1,4}:){1,7}:|(?:[0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|(?:[0-9a-fA-F]{1,4}:){1,5}(?::[0-9a-fA-F]{1,4}){1,2}|(?:[0-9a-fA-F]{1,4}:){1,4}(?::[0-9a-fA-F]{1,4}){1,3}|(?:[0-9a-fA-F]{1,4}:){1,3}(?::[0-9a-fA-F]{1,4}){1,4}|(?:[0-9a-fA-F]{1,4}:){1,2}(?::[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:(?::[0-9a-fA-F]{1,4}){1,6}|:(?::[0-9a-fA-F]{1,4}){1,7}|::(?:ffff(?::0{1,4})?:)?(?:25[0-5]|(?:2[0-4]|1?[0-9])?[0-9])(?:\.(?:25[0-5]|(?:2[0-4]|1?[0-9])?[0-9])){3}|(?:[0-9a-fA-F]{1,4}:){1,4}:(?:25[0-5]|(?:2[0-4]|1?[0-9])?[0-9])(?:\.(?:25[0-5]|(?:2[0-4]|1?[0-9])?[0-9])){3})/g;
 
@@ -2399,13 +2399,6 @@
         function copyCategoryIOCs(category, btnEl) {
             const container = document.getElementById(category);
             if (!container) return;
-            const defang = document.getElementById('defangToggle').checked;
-            const defangFns = {
-                ips: defangIP, ipv6: v => v, cidr: v => v,
-                urls: defangURL, domains: defangDomain, emails: defangEmail,
-                md5: v => v, sha1: v => v, sha256: v => v, sha512: v => v,
-                cves: v => v, attackTechniques: v => v, files: v => v
-            };
             const values = [];
             container.querySelectorAll('input[type="checkbox"][data-value]:checked').forEach(cb => {
                 const val = cb.getAttribute('data-value');
@@ -2438,7 +2431,11 @@
             input.focus();
             input.select();
 
+            let _editDone = false;
+
             function saveEdit() {
+                if (_editDone) return;
+                _editDone = true;
                 const newVal = input.value.trim();
                 if (newVal && newVal !== currentValue) {
                     // Update the checkbox data-value
@@ -2469,7 +2466,7 @@
 
             input.addEventListener('keydown', (e) => {
                 if (e.key === 'Enter') { e.preventDefault(); saveEdit(); }
-                if (e.key === 'Escape') { input.remove(); label.style.display = ''; actions.style.display = ''; }
+                if (e.key === 'Escape') { _editDone = true; input.remove(); label.style.display = ''; actions.style.display = ''; }
             });
             input.addEventListener('blur', saveEdit);
         }
@@ -2534,6 +2531,13 @@
                     const text = (label ? label.textContent : '').toLowerCase();
                     item.style.display = text.includes(q) ? '' : 'none';
                 }
+            });
+            ['ips','ipv6','cidr','urls','domains','files','emails','md5','sha1','sha256','sha512','cves','attackTechniques'].forEach(cat => {
+                const sec = document.getElementById('section_' + cat);
+                if (!sec) return;
+                const hasVisible = sec.querySelectorAll('.ioc-item:not([style*="display: none"])').length > 0;
+                if (q) sec.style.display = hasVisible ? '' : 'none';
+                else sec.style.display = extractedData[cat]?.length ? '' : 'none';
             });
         }
 
@@ -2840,7 +2844,7 @@
                 type: 'marking-definition', spec_version: '2.1',
                 id: 'marking-definition--94868c89-83c2-464b-929b-a1a8aa3c8487',
                 created: '2022-10-01T00:00:00.000Z',
-                definition_type: 'TLP', name: 'TLP:CLEAR',
+                definition_type: 'tlp', name: 'TLP:CLEAR',
                 extensions: { 'extension-definition--60a3c5c5-0d10-413e-aab3-9e08dde9e88d': { extension_type: 'property-extension', tlp_2_0: 'clear' } },
                 definition: { tlp: 'clear' }
             },
@@ -2848,7 +2852,7 @@
                 type: 'marking-definition', spec_version: '2.1',
                 id: 'marking-definition--bab4a63c-aed9-4571-9c39-3bbc68ba41dc',
                 created: '2022-10-01T00:00:00.000Z',
-                definition_type: 'TLP', name: 'TLP:GREEN',
+                definition_type: 'tlp', name: 'TLP:GREEN',
                 extensions: { 'extension-definition--60a3c5c5-0d10-413e-aab3-9e08dde9e88d': { extension_type: 'property-extension', tlp_2_0: 'green' } },
                 definition: { tlp: 'green' }
             },
@@ -2856,7 +2860,7 @@
                 type: 'marking-definition', spec_version: '2.1',
                 id: 'marking-definition--55d920b0-5e8b-4f79-9ee9-91f868d9b421',
                 created: '2022-10-01T00:00:00.000Z',
-                definition_type: 'TLP', name: 'TLP:AMBER',
+                definition_type: 'tlp', name: 'TLP:AMBER',
                 extensions: { 'extension-definition--60a3c5c5-0d10-413e-aab3-9e08dde9e88d': { extension_type: 'property-extension', tlp_2_0: 'amber' } },
                 definition: { tlp: 'amber' }
             },
@@ -2864,7 +2868,7 @@
                 type: 'marking-definition', spec_version: '2.1',
                 id: 'marking-definition--939a9414-2ddd-4d32-a0cd-b7571b03f817',
                 created: '2022-10-01T00:00:00.000Z',
-                definition_type: 'TLP', name: 'TLP:AMBER+STRICT',
+                definition_type: 'tlp', name: 'TLP:AMBER+STRICT',
                 extensions: { 'extension-definition--60a3c5c5-0d10-413e-aab3-9e08dde9e88d': { extension_type: 'property-extension', tlp_2_0: 'amber+strict' } },
                 definition: { tlp: 'amber+strict' }
             },
@@ -2872,7 +2876,7 @@
                 type: 'marking-definition', spec_version: '2.1',
                 id: 'marking-definition--e828b379-4e03-4974-9ac4-e53a884c97c1',
                 created: '2022-10-01T00:00:00.000Z',
-                definition_type: 'TLP', name: 'TLP:RED',
+                definition_type: 'tlp', name: 'TLP:RED',
                 extensions: { 'extension-definition--60a3c5c5-0d10-413e-aab3-9e08dde9e88d': { extension_type: 'property-extension', tlp_2_0: 'red' } },
                 definition: { tlp: 'red' }
             }
@@ -2881,7 +2885,7 @@
         // Types that ARE the intel object themselves, not observables — no Indicator wrapper.
         const STIX_SDO_ONLY = new Set(['vulnerability', 'attack-pattern']);
 
-        function stixEscape(s) { return String(s).replace(/'/g, "\\'"); }
+        function stixEscape(s) { return String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'"); }
 
         // Heuristic type detection for manual entries in the relationship builder,
         // so a manual value produces a valid pattern instead of a bogus artifact wrapper.
@@ -3115,7 +3119,7 @@
             // Clean up transient markers we added to items so they don't survive to the next run.
             items.forEach(i => { delete i._indicatorId; delete i._sdoId; });
 
-            const bundle = { type: 'bundle', id: 'bundle--' + uuidv4(), objects: objects };
+            const bundle = { type: 'bundle', spec_version: '2.1', id: 'bundle--' + uuidv4(), objects: objects };
             downloadFile(JSON.stringify(bundle, null, 2), `yoink_stix_${exportTimestamp()}.json`, 'application/json');
             closeStixModal();
         }
@@ -3267,7 +3271,7 @@
             }
             if (allHashes.length) {
                 const q = allHashes.map(v => `"${v.toLowerCase()}"`).join(', ');
-                html += siemQBox(`// File Hashes (exact match)\nlet MaliciousHashes = dynamic([${q}]);\nDeviceFileEvents\n| where tolower(MD5) in (MaliciousHashes) or tolower(SHA1) in (MaliciousHashes) or tolower(SHA256) in (MaliciousHashes)\n| project TimeGenerated, DeviceName, FileName, FolderPath, MD5, SHA1, SHA256`);
+                html += siemQBox(`// File Hashes (exact match)\nlet MaliciousHashes = dynamic([${q}]);\nDeviceFileEvents\n| where tolower(MD5) in (MaliciousHashes) or tolower(SHA1) in (MaliciousHashes) or tolower(SHA256) in (MaliciousHashes) or tolower(SHA512) in (MaliciousHashes)\n| project TimeGenerated, DeviceName, FileName, FolderPath, MD5, SHA1, SHA256, SHA512`);
             }
             if (allIPv6.length) {
                 const q = allIPv6.map(v => `"${v}"`).join(', ');
@@ -3347,7 +3351,7 @@
             }
             if (allHashes.length) {
                 const q = allHashes.map(v => `"${v.toLowerCase()}"`).join(' OR ');
-                html += siemQBox(`file.hash.md5:(${q}) OR file.hash.sha1:(${q}) OR file.hash.sha256:(${q})`);
+                html += siemQBox(`file.hash.md5:(${q}) OR file.hash.sha1:(${q}) OR file.hash.sha256:(${q}) OR file.hash.sha512:(${q})`);
             }
             if (allIPv6.length) {
                 const q = allIPv6.map(v => `"${v}"`).join(' OR ');
@@ -3387,8 +3391,8 @@
             }
             if (allHashes.length) {
                 const q = allHashes.map(v => `"${v.toLowerCase()}"`).join(' OR ');
-                const wc = allHashes.map(v => v.toLowerCase()).join('* OR data.win.eventdata.hashes:*');
-                html += siemQBox(`data.win.eventdata.hashes:(*${wc}*) OR syscheck.sha256_after:(${q})`);
+                const wcParts = allHashes.map(v => `data.win.eventdata.hashes:(*${v.toLowerCase()}*)`).join(' OR ');
+                html += siemQBox(`${wcParts} OR syscheck.sha256_after:(${q})`);
             }
             if (allIPv6.length) {
                 const q = allIPv6.map(v => `"${v}"`).join(' OR ');
