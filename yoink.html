@@ -1471,7 +1471,8 @@
                         <option value="v13">ATT&CK v13</option>
                         <option value="v14">ATT&CK v14</option>
                         <option value="v15">ATT&CK v15</option>
-                        <option value="v16" selected>ATT&CK v16 (latest)</option>
+                        <option value="v16">ATT&CK v16</option>
+                        <option value="v17" selected>ATT&CK v17 (latest)</option>
                     </select>
                 </label>
                 <label><span data-i18n="stixIdentity">Identiteit / Organisatienaam:</span><br><input type="text"
@@ -2409,8 +2410,7 @@
             container.querySelectorAll('input[type="checkbox"][data-value]:checked').forEach(cb => {
                 const val = cb.getAttribute('data-value');
                 if (val) {
-                    const fn = defangFns[category] || (v => v);
-                    values.push(defang ? fn(val) : val);
+                    values.push(val);
                 }
             });
             if (!values.length) return;
